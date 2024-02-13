@@ -788,7 +788,7 @@
 									"const resJson = pm.response.json();\r",
 									"const rulesPerTypologyCount = [12,4,7,12,4,7,8,14,13,11,11,9,4,14,6,12,8,6,10,10,1,7,5,4,22,8];\r",
 									"const totalExpectedTypologies = 26;\r",
-									"const expectedAlertStatus = \"ALRT\";\r",
+									"const expectedAlertStatus = \"NALT\";\r",
 									"const interdictionTypologies = [\r",
 									"  \"000\",\r",
 									"  \"028\",\r",
