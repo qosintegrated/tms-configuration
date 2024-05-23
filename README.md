@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
 # tms-configuration
 Transaction Monitoring Service configurations for full-service deployment
 
