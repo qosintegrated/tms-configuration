@@ -433,55 +433,5 @@
 			},
 			"response": []
 		},
-		{
-			"name": "Activate Network Map by ID",
-			"event": [
-				{
-					"listen": "test",
-					"script": {
-						"exec": [
-							""
-						],
-						"type": "text/javascript"
-					}
-				}
-			],
-			"request": {
-				"auth": {
-					"type": "bearer",
-					"bearer": [
-						{
-							"key": "token",
-							"value": "{{arangoToken}}",
-							"type": "string"
-						}
-					]
-				},
-				"method": "POST",
-				"header": [],
-				"body": {
-					"mode": "raw",
-					"raw": "{\r\n    \"query\": \"UPDATE { _key: '{{activeNetworkMap}}', active: true } IN networkConfiguration\"\r\n}",
-					"options": {
-						"raw": {
-							"language": "json"
-						}
-					}
-				},
-				"url": {
-					"raw": "{{arangoUrl}}/_db/{{db_config_route}}/_api/cursor",
-					"host": [
-						"{{arangoUrl}}"
-					],
-					"path": [
-						"_db",
-						"{{db_config_route}}",
-						"_api",
-						"cursor"
-					]
-				}
-			},
-			"response": []
-		}
 	]
 }
