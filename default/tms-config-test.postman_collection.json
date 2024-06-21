@@ -1,9 +1,9 @@
 {
 	"info": {
-		"_postman_id": "5763c65f-0a4f-4d1f-a854-b3a4ba4fcecd",
+		"_postman_id": "3202073c-ea86-422c-baa8-03ee7a887c49",
 		"name": "tms-config-test",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-		"_exporter_id": "25521465"
+		"_exporter_id": "36352170"
 	},
 	"item": [
 		{
@@ -778,7 +778,8 @@
 								"exec": [
 									"console.log(`Fetching result for pacs.002 msgId: ${pm.globals.get('messageIdPacs002')}`);"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {}
 							}
 						},
 						{
@@ -879,14 +880,13 @@
 									"let totalRule = 0;\r",
 									"let totalTypology = 0;\r",
 									"let pcrgTmDP = resJson.result[0].report.metaData.prcgTmDP;\r",
-									"let pcrgTmCRSP = resJson.result[0].report.metaData.prcgTmCRSP;\r",
-									"let cadpTime = resJson.result[0].report.tadpResult.channelResult[0].prcgTm;\r",
+									"let pcrgTmED = resJson.result[0].report.metaData.prcgTmED;\r",
 									"let tadpTime = resJson.result[0].report.tadpResult.prcgTm;\r",
 									"let whichTypologyIsSlowest = 0;\r",
 									"let whichTypologyIsFastest = 0;\r",
 									"let whichRuleIsSlowest = 0;\r",
 									"\r",
-									"let typologyTimings = resJson.result[0].report.tadpResult.channelResult[0].typologyResult.filter(e => e.prcgTm > 0);\r",
+									"let typologyTimings = resJson.result[0].report.tadpResult.typologyResult.filter(e => e.prcgTm > 0);\r",
 									"\r",
 									"let timingsPerTypology = `Elapsed typology processor time per typology\r",
 									"====================================================\r",
@@ -901,8 +901,8 @@
 									"typologyTimings = typologyTimings.filter(e => e.prcgTm > 0).map(e => e.prcgTm);\r",
 									"\r",
 									"ruleResults = [];\r",
-									"for (let i = 0; i < resJson.result[0].report.tadpResult.channelResult[0].typologyResult.count(); i++) {\r",
-									"    ruleResultsPerTypology = resJson.result[0].report.tadpResult.channelResult[0].typologyResult[i].ruleResults.filter(e => e.prcgTm > 0);\r",
+									"for (let i = 0; i < resJson.result[0].report.tadpResult.typologyResult.count(); i++) {\r",
+									"    ruleResultsPerTypology = resJson.result[0].report.tadpResult.typologyResult[i].ruleResults.filter(e => e.prcgTm > 0);\r",
 									"    for (let j = 0; j < ruleResultsPerTypology.count(); j++) {\r",
 									"        ruleResults.push(ruleResultsPerTypology[j]);\r",
 									"    };\r",
@@ -940,7 +940,7 @@
 									"whichRuleIsSlowest = ruleResultsUnique.filter(e => e.prcgTm === slowestRule)[0].id;\r",
 									"whichRuleIsFastest = ruleResultsUnique.filter(e => e.prcgTm === fastestRule)[0].id;\r",
 									"\r",
-									"let totalEstimatedTime = pcrgTmDP + pcrgTmCRSP + slowestRule + slowestTypology + cadpTime + tadpTime;\r",
+									"let totalEstimatedTime = pcrgTmDP + pcrgTmED + slowestRule + slowestTypology + tadpTime;\r",
 									"let averageRuleTime = totalRule / ruleCount;\r",
 									"let averageTypologyTime = totalTypology / typologyCount;\r",
 									"\r",
@@ -948,7 +948,7 @@
 									"Total Estimate Time: ${(totalEstimatedTime/1000000).toFixed(3)}ms;\r",
 									"====================================================\r",
 									"Data Preparation Service: ${(pcrgTmDP/1000000).toFixed(3)}ms\r",
-									"CRSP: ${(pcrgTmCRSP/1000000).toFixed(3)}ms\r",
+									"ED: ${(pcrgTmED/1000000).toFixed(3)}ms\r",
 									"====================================================\r",
 									"Number of Rules: ${ruleCount}\r",
 									"Slowest Rule: ${(slowestRule/1000000).toFixed(3)}ms (Rule ${whichRuleIsSlowest})\r",
@@ -956,11 +956,10 @@
 									"Rule Average: ${(averageRuleTime/1000000).toFixed(3)}ms\r",
 									"====================================================\r",
 									"Number of Typologies: ${typologyCount}\r",
-									"Slowest Typology: ${(slowestTypology/1000000).toFixed(3)}ms (Typology ${resJson.result[0].report.tadpResult.channelResult[0].typologyResult[whichTypologyIsSlowest].cfg})\r",
-									"Fastest Typology: ${(fastestTypology/1000000).toFixed(3)}ms (Typology ${resJson.result[0].report.tadpResult.channelResult[0].typologyResult[whichTypologyIsFastest].cfg})\r",
+									"Slowest Typology: ${(slowestTypology/1000000).toFixed(3)}ms (Typology ${resJson.result[0].report.tadpResult.typologyResult[whichTypologyIsSlowest].cfg})\r",
+									"Fastest Typology: ${(fastestTypology/1000000).toFixed(3)}ms (Typology ${resJson.result[0].report.tadpResult.typologyResult[whichTypologyIsFastest].cfg})\r",
 									"Typology Average: ${(averageTypologyTime/1000000).toFixed(3)}ms\r",
 									"====================================================\r",
-									"CADP: ${(cadpTime/1000000).toFixed(3)}ms\r",
 									"TADP: ${(tadpTime/1000000).toFixed(3)}ms\r",
 									"====================================================`);\r",
 									"\r",
@@ -1030,8 +1029,8 @@
 									"    pm.expect(pcrgTmDP).to.be.greaterThan(0);\r",
 									"});\r",
 									"\r",
-									"pm.test(`CRSP procesing time: ${(pcrgTmCRSP / 1000000).toFixed(3)} milliseconds`, function () {\r",
-									"    pm.expect(pcrgTmCRSP).to.be.greaterThan(0);\r",
+									"pm.test(`ED procesing time: ${(pcrgTmED / 1000000).toFixed(3)} milliseconds`, function () {\r",
+									"    pm.expect(pcrgTmED).to.be.greaterThan(0);\r",
 									"});\r",
 									"\r",
 									"pm.test(`Slowest rule procesing time: ${(slowestRule / 1000000).toFixed(3)} milliseconds (Rule ${whichRuleIsSlowest})`, function () {\r",
@@ -1046,20 +1045,16 @@
 									"    pm.expect(averageRuleTime).to.be.greaterThan(0);\r",
 									"});\r",
 									"\r",
-									"pm.test(`Slowest typology processing time: ${(slowestTypology / 1000000).toFixed(3)} milliseconds (Typology ${resJson.result[0].report.tadpResult.channelResult[0].typologyResult[whichTypologyIsSlowest].id})`, function () {\r",
+									"pm.test(`Slowest typology processing time: ${(slowestTypology / 1000000).toFixed(3)} milliseconds (Typology ${resJson.result[0].report.tadpResult.typologyResult[whichTypologyIsSlowest].id})`, function () {\r",
 									"    pm.expect(slowestTypology).to.be.greaterThan(0);\r",
 									"});\r",
 									"\r",
-									"pm.test(`Fastest typology processing time: ${(fastestTypology / 1000000).toFixed(3)} milliseconds (Typology ${resJson.result[0].report.tadpResult.channelResult[0].typologyResult[whichTypologyIsFastest].id})`, function () {\r",
+									"pm.test(`Fastest typology processing time: ${(fastestTypology / 1000000).toFixed(3)} milliseconds (Typology ${resJson.result[0].report.tadpResult.typologyResult[whichTypologyIsFastest].id})`, function () {\r",
 									"    pm.expect(fastestTypology).to.be.lessThan(999999999);\r",
 									"});\r",
 									"\r",
 									"pm.test(`Average typology processing time: ${(averageTypologyTime / 1000000).toFixed(3)} milliseconds`, function () {\r",
 									"    pm.expect(averageTypologyTime).to.be.greaterThan(0);\r",
-									"});\r",
-									"\r",
-									"pm.test(`CADProc processing time: ${(cadpTime / 1000000).toFixed(3)} milliseconds`, function () {\r",
-									"    pm.expect(cadpTime).to.be.greaterThan(0);\r",
 									"});\r",
 									"\r",
 									"pm.test(`TADProc processing time: ${(tadpTime / 1000000).toFixed(3)} milliseconds`, function () {\r",
@@ -1070,7 +1065,7 @@
 									"    pm.expect(resJson.result[0].report.status).to.equal(expectedAlertStatus);\r",
 									"});\r",
 									"\r",
-									"let sortedTypologiesById = resJson.result[0].report.tadpResult.channelResult[0].typologyResult.sort((e1, e2) => (e1.cfg > e2.cfg) ? 1 : (e1.cfg < e2.cfg) ? -1 : 0);\r",
+									"let sortedTypologiesById = resJson.result[0].report.tadpResult.typologyResult.sort((e1, e2) => (e1.cfg > e2.cfg) ? 1 : (e1.cfg < e2.cfg) ? -1 : 0);\r",
 									"\r",
 									"pm.test(`Evaluation result contains ${totalExpectedTypologies} typology results`, function () {\r",
 									"    pm.expect(sortedTypologiesById.length).to.equal(totalExpectedTypologies);\r",
@@ -1118,7 +1113,8 @@
 									"    }\r",
 									"}"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {}
 							}
 						}
 					],
