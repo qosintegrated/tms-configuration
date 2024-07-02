@@ -1,11 +1,10 @@
 {
 	"info": {
-		"_postman_id": "53db2d93-7e2a-4f21-a66e-b20a2304ea45",
+		"_postman_id": "23d29970-3571-41fa-a948-5f9ecd708e8e",
 		"name": "Tazama Demo",
 		"description": "This collection sends two consecutive transactions into the platform one after the other. The first transaction should not generate an alert, but the second transaction, from the same debtor to the same creditor account for the same amount, should trigger an alert.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-		"_exporter_id": "25521465",
-		"_collection_link": "https://gold-flare-458244.postman.co/workspace/ACTIO-Team-Workspace~33d09e62-e454-445d-94e3-f06c936f26ab/collection/25521465-53db2d93-7e2a-4f21-a66e-b20a2304ea45?action=share&source=collection_link&creator=25521465"
+		"_exporter_id": "36352170"
 	},
 	"item": [
 		{
@@ -210,7 +209,8 @@
 									"let messageBody = pm.globals.get('pacs008');\r",
 									"pm.globals.set('messageBody', messageBody);"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {}
 							}
 						},
 						{
@@ -221,7 +221,8 @@
 									"    pm.response.to.have.status(200);\r",
 									"});"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {}
 							}
 						}
 					],
@@ -238,11 +239,12 @@
 							}
 						},
 						"url": {
-							"raw": "{{ofUrl}}/{{path-pacs008}}",
+							"raw": "{{ofUrl}}/{{path-api-version}}/{{path-pacs008}}",
 							"host": [
 								"{{ofUrl}}"
 							],
 							"path": [
+								"{{path-api-version}}",
 								"{{path-pacs008}}"
 							]
 						}
@@ -259,7 +261,8 @@
 									"let messageBody = pm.globals.get('pacs002');\r",
 									"pm.globals.set('messageBody', messageBody);"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {}
 							}
 						},
 						{
@@ -270,7 +273,8 @@
 									"    pm.response.to.have.status(200);\r",
 									"});"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {}
 							}
 						}
 					],
@@ -287,11 +291,12 @@
 							}
 						},
 						"url": {
-							"raw": "{{ofUrl}}/{{path-pacs002}}",
+							"raw": "{{ofUrl}}/{{path-api-version}}/{{path-pacs002}}",
 							"host": [
 								"{{ofUrl}}"
 							],
 							"path": [
+								"{{path-api-version}}",
 								"{{path-pacs002}}"
 							]
 						}
@@ -307,7 +312,8 @@
 								"exec": [
 									"console.log(`Fetching result for pacs.002 msgId: ${pm.globals.get('messageIdPacs002')}`);"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {}
 							}
 						},
 						{
@@ -325,14 +331,14 @@
 									"let totalRule = 0;\r",
 									"let totalTypology = 0;\r",
 									"let pcrgTmDP = resJson.result[0].report.metaData.prcgTmDP;\r",
-									"let pcrgTmCRSP = resJson.result[0].report.metaData.prcgTmCRSP;\r",
-									"let cadpTime = resJson.result[0].report.tadpResult.channelResult[0].prcgTm;\r",
+									"let pcrgTmED = resJson.result[0].report.metaData.prcgTmED;\r",
+									"let cadpTime = resJson.result[0].report.tadpResult.prcgTm;\r",
 									"let tadpTime = resJson.result[0].report.tadpResult.prcgTm;\r",
 									"let whichTypologyIsSlowest = 0;\r",
 									"let whichTypologyIsFastest = 0;\r",
 									"let whichRuleIsSlowest = 0;\r",
 									"\r",
-									"let typologyTimings = resJson.result[0].report.tadpResult.channelResult[0].typologyResult.filter(e => e.prcgTm > 0);\r",
+									"let typologyTimings = resJson.result[0].report.tadpResult.typologyResult.filter(e => e.prcgTm > 0);\r",
 									"\r",
 									"let timingsPerTypology = `Elapsed typology processor time per typology\r",
 									"====================================================\r",
@@ -341,14 +347,14 @@
 									"let sortedTypologyTimings = typologyTimings.sort((e1, e2) => (e1.prcgTm < e2.prcgTm) ? 1 : (e1.prcgTm > e2.prcgTm) ? -1 : 0);\r",
 									"\r",
 									"for (let i = 0; i < sortedTypologyTimings.count(); i++) {\r",
-									"    timingsPerTypology = timingsPerTypology + `   ${sortedTypologyTimings[i].id}: ${(sortedTypologyTimings[i].prcgTm/1000000).toFixed(3)}\\n`;\r",
+									"    timingsPerTypology = timingsPerTypology + `   ${sortedTypologyTimings[i].cfg}: ${(sortedTypologyTimings[i].prcgTm/1000000).toFixed(3)}\\n`;\r",
 									"}\r",
 									"\r",
 									"typologyTimings = typologyTimings.filter(e => e.prcgTm > 0).map(e => e.prcgTm);\r",
 									"\r",
 									"ruleResults = [];\r",
-									"for (let i = 0; i < resJson.result[0].report.tadpResult.channelResult[0].typologyResult.count(); i++) {\r",
-									"    ruleResultsPerTypology = resJson.result[0].report.tadpResult.channelResult[0].typologyResult[i].ruleResults.filter(e => e.prcgTm > 0);\r",
+									"for (let i = 0; i < resJson.result[0].report.tadpResult.typologyResult.count(); i++) {\r",
+									"    ruleResultsPerTypology = resJson.result[0].report.tadpResult.typologyResult[i].ruleResults.filter(e => e.prcgTm > 0);\r",
 									"    for (let j = 0; j < ruleResultsPerTypology.count(); j++) {\r",
 									"        ruleResults.push(ruleResultsPerTypology[j]);\r",
 									"    };\r",
@@ -386,7 +392,7 @@
 									"whichRuleIsSlowest = ruleResultsUnique.filter(e => e.prcgTm === slowestRule)[0].id;\r",
 									"whichRuleIsFastest = ruleResultsUnique.filter(e => e.prcgTm === fastestRule)[0].id;\r",
 									"\r",
-									"let totalEstimatedTime = pcrgTmDP + pcrgTmCRSP + slowestRule + slowestTypology + cadpTime + tadpTime;\r",
+									"let totalEstimatedTime = pcrgTmDP + pcrgTmED + slowestRule + slowestTypology + cadpTime + tadpTime;\r",
 									"let averageRuleTime = totalRule / ruleCount;\r",
 									"let averageTypologyTime = totalTypology / typologyCount;\r",
 									"\r",
@@ -394,7 +400,7 @@
 									"Total Estimate Time: ${(totalEstimatedTime/1000000).toFixed(3)}ms;\r",
 									"====================================================\r",
 									"Data Preparation Service: ${(pcrgTmDP/1000000).toFixed(3)}ms\r",
-									"CRSP: ${(pcrgTmCRSP/1000000).toFixed(3)}ms\r",
+									"Event Director: ${(pcrgTmED/1000000).toFixed(3)}ms\r",
 									"====================================================\r",
 									"Number of Rules: ${ruleCount}\r",
 									"Slowest Rule: ${(slowestRule/1000000).toFixed(3)}ms (Rule ${whichRuleIsSlowest})\r",
@@ -402,11 +408,10 @@
 									"Rule Average: ${(averageRuleTime/1000000).toFixed(3)}ms\r",
 									"====================================================\r",
 									"Number of Typologies: ${typologyCount}\r",
-									"Slowest Typology: ${(slowestTypology/1000000).toFixed(3)}ms (Typology ${resJson.result[0].report.tadpResult.channelResult[0].typologyResult[whichTypologyIsSlowest].id})\r",
-									"Fastest Typology: ${(fastestTypology/1000000).toFixed(3)}ms (Typology ${resJson.result[0].report.tadpResult.channelResult[0].typologyResult[whichTypologyIsFastest].id})\r",
+									"Slowest Typology: ${(slowestTypology/1000000).toFixed(3)}ms (Typology ${resJson.result[0].report.tadpResult.typologyResult[whichTypologyIsSlowest].id})\r",
+									"Fastest Typology: ${(fastestTypology/1000000).toFixed(3)}ms (Typology ${resJson.result[0].report.tadpResult.typologyResult[whichTypologyIsFastest].id})\r",
 									"Typology Average: ${(averageTypologyTime/1000000).toFixed(3)}ms\r",
 									"====================================================\r",
-									"CADP: ${(cadpTime/1000000).toFixed(3)}ms\r",
 									"TADP: ${(tadpTime/1000000).toFixed(3)}ms\r",
 									"====================================================`);\r",
 									"\r",
@@ -424,86 +429,13 @@
 									"console.log(timingsPerTypology);\r",
 									"\r",
 									"let sortedRuleTimingsById = ruleResultsUnique.sort((e1, e2) => (e1.id > e2.id) ? 1 : (e1.id < e2.id) ? -1 : 0);\r",
-									"/*\r",
-									"pm.test(`Rule 001 result is \"Creditor account is less than 1 day old\"`, function () { pm.expect(sortedRuleTimingsById[0].reason).to.equal(\"Creditor account is less than 1 day old\"); });\r",
-									"pm.test(`Rule 002 result is \"No transaction convergence detected on debtor account\"`, function () { pm.expect(sortedRuleTimingsById[1].reason).to.equal(\"No transaction convergence detected on debtor account\"); });\r",
-									"pm.test(`Rule 003 result is \"No verifiable creditor account activity detected\"`, function () { pm.expect(sortedRuleTimingsById[2].reason).to.equal(\"No verifiable creditor account activity detected\"); });\r",
-									"pm.test(`Rule 004 result is \"No verifiable debtor account activity detected\"`, function () { pm.expect(sortedRuleTimingsById[3].reason).to.equal(\"No verifiable debtor account activity detected\"); });\r",
-									"pm.test(`Rule 006 result is \"Insufficient transaction history\"`, function () { pm.expect(sortedRuleTimingsById[4].reason).to.equal(\"Insufficient transaction history\"); });\r",
-									"pm.test(`Rule 007 result is \"Insufficient transaction history\"`, function () { pm.expect(sortedRuleTimingsById[5].reason).to.equal(\"Insufficient transaction history\"); });\r",
-									"pm.test(`Rule 008 result is \"Insufficient transaction history\"`, function () { pm.expect(sortedRuleTimingsById[6].reason).to.equal(\"Insufficient transaction history\"); });\r",
-									"pm.test(`Rule 010 result is \"Insufficient transaction history\"`, function () { pm.expect(sortedRuleTimingsById[7].reason).to.equal(\"Insufficient transaction history\"); });\r",
-									"pm.test(`Rule 011 result is \"Insufficient transaction history\"`, function () { pm.expect(sortedRuleTimingsById[8].reason).to.equal(\"Insufficient transaction history\"); });\r",
-									"pm.test(`Rule 016 result is \"No Transaction convergence detected on creditor account\"`, function () { pm.expect(sortedRuleTimingsById[9].reason).to.equal(\"No Transaction convergence detected on creditor account\"); });\r",
-									"pm.test(`Rule 017 result is \"No Transaction divergence detected on source account\"`, function () { pm.expect(sortedRuleTimingsById[10].reason).to.equal(\"No Transaction divergence detected on source account\"); });\r",
-									"pm.test(`Rule 018 result is \"Insufficient transaction history\"`, function () { pm.expect(sortedRuleTimingsById[11].reason).to.equal(\"Insufficient transaction history\"); });\r",
-									"pm.test(`Rule 020 result is \"Insufficient transaction history\"`, function () { pm.expect(sortedRuleTimingsById[12].reason).to.equal(\"Insufficient transaction history\"); });\r",
-									"pm.test(`Rule 021 result is \"Insufficient transaction history\"`, function () { pm.expect(sortedRuleTimingsById[13].reason).to.equal(\"Insufficient transaction history\"); });\r",
-									"pm.test(`Rule 024 result is \"Insufficient transaction history\"`, function () { pm.expect(sortedRuleTimingsById[14].reason).to.equal(\"Insufficient transaction history\"); });\r",
-									"pm.test(`Rule 025 result is \"Insufficient transaction history\"`, function () { pm.expect(sortedRuleTimingsById[15].reason).to.equal(\"Insufficient transaction history\"); });\r",
-									"pm.test(`Rule 026 result is \"Insufficient transaction history\"`, function () { pm.expect(sortedRuleTimingsById[16].reason).to.equal(\"Insufficient transaction history\"); });\r",
-									"pm.test(`Rule 027 result is \"Insufficient transaction history\"`, function () { pm.expect(sortedRuleTimingsById[17].reason).to.equal(\"Insufficient transaction history\"); });\r",
-									"pm.test(`Rule 030 result is \"First successful payment from this debtor to creditor account\"`, function () { pm.expect(sortedRuleTimingsById[18].reason).to.equal(\"First successful payment from this debtor to creditor account\"); });\r",
-									"pm.test(`Rule 044 result is \"To date, one successful payment has been made from debtor account\"`, function () { pm.expect(sortedRuleTimingsById[19].reason).to.equal(\"To date, one successful payment has been made from debtor account\"); });\r",
-									"pm.test(`Rule 045 result is \"To date, one successful payment has been made to creditor account\"`, function () { pm.expect(sortedRuleTimingsById[20].reason).to.equal(\"To date, one successful payment has been made to creditor account\"); });\r",
-									"pm.test(`Rule 048 result is \"Insufficient transaction history\"`, function () { pm.expect(sortedRuleTimingsById[21].reason).to.equal(\"Insufficient transaction history\"); });\r",
-									"pm.test(`Rule 054 result is \"At least 50 historical transactions required\"`, function () { pm.expect(sortedRuleTimingsById[22].reason).to.equal(\"At least 50 historical transactions required\"); });\r",
-									"pm.test(`Rule 063 result is \"At least 50 historical transactions required\"`, function () { pm.expect(sortedRuleTimingsById[23].reason).to.equal(\"At least 50 historical transactions required\"); });\r",
-									"pm.test(`Rule 076 result is \"Insufficient transaction history\"`, function () { pm.expect(sortedRuleTimingsById[24].reason).to.equal(\"Insufficient transaction history\"); });\r",
-									"pm.test(`Rule 083 result is \"Debtor has only one account\"`, function () { pm.expect(sortedRuleTimingsById[25].reason).to.equal(\"Debtor has only one account\"); });\r",
-									"pm.test(`Rule 084 result is \"Creditor has only one account\"`, function () { pm.expect(sortedRuleTimingsById[26].reason).to.equal(\"Creditor has only one account\"); });\r",
-									"pm.test(`Rule 090 result is \"Upstream transaction divergence within acceptable limits\"`, function () { pm.expect(sortedRuleTimingsById[27].reason).to.equal(\"Upstream transaction divergence within acceptable limits\"); });\r",
-									"pm.test(`Rule 091 result is \"Transaction amount within regulatory limits\"`, function () { pm.expect(sortedRuleTimingsById[28].reason).to.equal(\"Transaction amount within regulatory limits\"); });\r",
 									"\r",
-									"pm.test(`Total (estimated) processing time: ${(totalEstimatedTime / 1000000).toFixed(3)} milliseconds`, function () {\r",
-									"    pm.expect(totalEstimatedTime).to.be.greaterThan(0);\r",
-									"});\r",
-									"\r",
-									"pm.test(`Data preparation procesing time: ${(pcrgTmDP / 1000000).toFixed(3)} milliseconds`, function () {\r",
-									"    pm.expect(pcrgTmDP).to.be.greaterThan(0);\r",
-									"});\r",
-									"\r",
-									"pm.test(`CRSP procesing time: ${(pcrgTmCRSP / 1000000).toFixed(3)} milliseconds`, function () {\r",
-									"    pm.expect(pcrgTmCRSP).to.be.greaterThan(0);\r",
-									"});\r",
-									"\r",
-									"pm.test(`Slowest rule procesing time: ${(slowestRule / 1000000).toFixed(3)} milliseconds (Rule ${whichRuleIsSlowest})`, function () {\r",
-									"    pm.expect(slowestRule).to.be.greaterThan(0);\r",
-									"});\r",
-									"\r",
-									"pm.test(`Fastest rule procesing time: ${(fastestRule / 1000000).toFixed(3)} milliseconds (Rule ${whichRuleIsFastest})`, function () {\r",
-									"    pm.expect(fastestRule).to.be.greaterThan(0);\r",
-									"});\r",
-									"\r",
-									"pm.test(`Average rule procesing time: ${(averageRuleTime / 1000000).toFixed(3)} milliseconds`, function () {\r",
-									"    pm.expect(averageRuleTime).to.be.greaterThan(0);\r",
-									"});\r",
-									"\r",
-									"pm.test(`Slowest typology processing time: ${(slowestTypology / 1000000).toFixed(3)} milliseconds (Typology ${resJson.result[0].report.tadpResult.channelResult[0].typologyResult[whichTypologyIsSlowest].id})`, function () {\r",
-									"    pm.expect(slowestTypology).to.be.greaterThan(0);\r",
-									"});\r",
-									"\r",
-									"pm.test(`Fastest typology processing time: ${(fastestTypology / 1000000).toFixed(3)} milliseconds (Typology ${resJson.result[0].report.tadpResult.channelResult[0].typologyResult[whichTypologyIsFastest].id})`, function () {\r",
-									"    pm.expect(fastestTypology).to.be.lessThan(999999999);\r",
-									"});\r",
-									"\r",
-									"pm.test(`Average typology processing time: ${(averageTypologyTime / 1000000).toFixed(3)} milliseconds`, function () {\r",
-									"    pm.expect(averageTypologyTime).to.be.greaterThan(0);\r",
-									"});\r",
-									"\r",
-									"pm.test(`CADProc processing time: ${(cadpTime / 1000000).toFixed(3)} milliseconds`, function () {\r",
-									"    pm.expect(cadpTime).to.be.greaterThan(0);\r",
-									"});\r",
-									"\r",
-									"pm.test(`TADProc processing time: ${(tadpTime / 1000000).toFixed(3)} milliseconds`, function () {\r",
-									"    pm.expect(tadpTime).to.be.greaterThan(0);\r",
-									"});\r",
-									"*/\r",
 									"pm.test(`Report status is \"NALT\"`, function () {\r",
 									"    pm.expect(resJson.result[0].report.status).to.equal(\"NALT\");\r",
 									"});"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {}
 							}
 						}
 					],
@@ -712,7 +644,8 @@
 									"let messageBody = pm.globals.get('pacs008');\r",
 									"pm.globals.set('messageBody', messageBody);"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {}
 							}
 						},
 						{
@@ -723,7 +656,8 @@
 									"    pm.response.to.have.status(200);\r",
 									"});"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {}
 							}
 						}
 					],
@@ -740,11 +674,12 @@
 							}
 						},
 						"url": {
-							"raw": "{{ofUrl}}/{{path-pacs008}}",
+							"raw": "{{ofUrl}}/{{path-api-version}}/{{path-pacs008}}",
 							"host": [
 								"{{ofUrl}}"
 							],
 							"path": [
+								"{{path-api-version}}",
 								"{{path-pacs008}}"
 							]
 						}
@@ -761,7 +696,8 @@
 									"let messageBody = pm.globals.get('pacs002');\r",
 									"pm.globals.set('messageBody', messageBody);"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {}
 							}
 						},
 						{
@@ -772,7 +708,8 @@
 									"    pm.response.to.have.status(200);\r",
 									"});"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {}
 							}
 						}
 					],
@@ -789,11 +726,12 @@
 							}
 						},
 						"url": {
-							"raw": "{{ofUrl}}/{{path-pacs002}}",
+							"raw": "{{ofUrl}}/{{path-api-version}}/{{path-pacs002}}",
 							"host": [
 								"{{ofUrl}}"
 							],
 							"path": [
+								"{{path-api-version}}",
 								"{{path-pacs002}}"
 							]
 						}
@@ -809,7 +747,8 @@
 								"exec": [
 									"console.log(`Fetching result for pacs.002 msgId: ${pm.globals.get('messageIdPacs002')}`);"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {}
 							}
 						},
 						{
@@ -827,14 +766,14 @@
 									"let totalRule = 0;\r",
 									"let totalTypology = 0;\r",
 									"let pcrgTmDP = resJson.result[0].report.metaData.prcgTmDP;\r",
-									"let pcrgTmCRSP = resJson.result[0].report.metaData.prcgTmCRSP;\r",
-									"let cadpTime = resJson.result[0].report.tadpResult.channelResult[0].prcgTm;\r",
+									"let pcrgTmED = resJson.result[0].report.metaData.prcgTmED;\r",
+									"let cadpTime = resJson.result[0].report.tadpResult.prcgTm;\r",
 									"let tadpTime = resJson.result[0].report.tadpResult.prcgTm;\r",
 									"let whichTypologyIsSlowest = 0;\r",
 									"let whichTypologyIsFastest = 0;\r",
 									"let whichRuleIsSlowest = 0;\r",
 									"\r",
-									"let typologyTimings = resJson.result[0].report.tadpResult.channelResult[0].typologyResult.filter(e => e.prcgTm > 0);\r",
+									"let typologyTimings = resJson.result[0].report.tadpResult.typologyResult.filter(e => e.prcgTm > 0);\r",
 									"\r",
 									"let timingsPerTypology = `Elapsed typology processor time per typology\r",
 									"====================================================\r",
@@ -843,14 +782,14 @@
 									"let sortedTypologyTimings = typologyTimings.sort((e1, e2) => (e1.prcgTm < e2.prcgTm) ? 1 : (e1.prcgTm > e2.prcgTm) ? -1 : 0);\r",
 									"\r",
 									"for (let i = 0; i < sortedTypologyTimings.count(); i++) {\r",
-									"    timingsPerTypology = timingsPerTypology + `   ${sortedTypologyTimings[i].id}: ${(sortedTypologyTimings[i].prcgTm/1000000).toFixed(3)}\\n`;\r",
+									"    timingsPerTypology = timingsPerTypology + `   ${sortedTypologyTimings[i].cfg}: ${(sortedTypologyTimings[i].prcgTm/1000000).toFixed(3)}\\n`;\r",
 									"}\r",
 									"\r",
 									"typologyTimings = typologyTimings.filter(e => e.prcgTm > 0).map(e => e.prcgTm);\r",
 									"\r",
 									"ruleResults = [];\r",
-									"for (let i = 0; i < resJson.result[0].report.tadpResult.channelResult[0].typologyResult.count(); i++) {\r",
-									"    ruleResultsPerTypology = resJson.result[0].report.tadpResult.channelResult[0].typologyResult[i].ruleResults.filter(e => e.prcgTm > 0);\r",
+									"for (let i = 0; i < resJson.result[0].report.tadpResult.typologyResult.count(); i++) {\r",
+									"    ruleResultsPerTypology = resJson.result[0].report.tadpResult.typologyResult[i].ruleResults.filter(e => e.prcgTm > 0);\r",
 									"    for (let j = 0; j < ruleResultsPerTypology.count(); j++) {\r",
 									"        ruleResults.push(ruleResultsPerTypology[j]);\r",
 									"    };\r",
@@ -888,7 +827,7 @@
 									"whichRuleIsSlowest = ruleResultsUnique.filter(e => e.prcgTm === slowestRule)[0].id;\r",
 									"whichRuleIsFastest = ruleResultsUnique.filter(e => e.prcgTm === fastestRule)[0].id;\r",
 									"\r",
-									"let totalEstimatedTime = pcrgTmDP + pcrgTmCRSP + slowestRule + slowestTypology + cadpTime + tadpTime;\r",
+									"let totalEstimatedTime = pcrgTmDP + pcrgTmED + slowestRule + slowestTypology + cadpTime + tadpTime;\r",
 									"let averageRuleTime = totalRule / ruleCount;\r",
 									"let averageTypologyTime = totalTypology / typologyCount;\r",
 									"\r",
@@ -896,7 +835,7 @@
 									"Total Estimate Time: ${(totalEstimatedTime/1000000).toFixed(3)}ms;\r",
 									"====================================================\r",
 									"Data Preparation Service: ${(pcrgTmDP/1000000).toFixed(3)}ms\r",
-									"CRSP: ${(pcrgTmCRSP/1000000).toFixed(3)}ms\r",
+									"Event Director: ${(pcrgTmED/1000000).toFixed(3)}ms\r",
 									"====================================================\r",
 									"Number of Rules: ${ruleCount}\r",
 									"Slowest Rule: ${(slowestRule/1000000).toFixed(3)}ms (Rule ${whichRuleIsSlowest})\r",
@@ -904,11 +843,10 @@
 									"Rule Average: ${(averageRuleTime/1000000).toFixed(3)}ms\r",
 									"====================================================\r",
 									"Number of Typologies: ${typologyCount}\r",
-									"Slowest Typology: ${(slowestTypology/1000000).toFixed(3)}ms (Typology ${resJson.result[0].report.tadpResult.channelResult[0].typologyResult[whichTypologyIsSlowest].id})\r",
-									"Fastest Typology: ${(fastestTypology/1000000).toFixed(3)}ms (Typology ${resJson.result[0].report.tadpResult.channelResult[0].typologyResult[whichTypologyIsFastest].id})\r",
+									"Slowest Typology: ${(slowestTypology/1000000).toFixed(3)}ms (Typology ${resJson.result[0].report.tadpResult.typologyResult[whichTypologyIsSlowest].id})\r",
+									"Fastest Typology: ${(fastestTypology/1000000).toFixed(3)}ms (Typology ${resJson.result[0].report.tadpResult.typologyResult[whichTypologyIsFastest].id})\r",
 									"Typology Average: ${(averageTypologyTime/1000000).toFixed(3)}ms\r",
 									"====================================================\r",
-									"CADP: ${(cadpTime/1000000).toFixed(3)}ms\r",
 									"TADP: ${(tadpTime/1000000).toFixed(3)}ms\r",
 									"====================================================`);\r",
 									"\r",
@@ -926,86 +864,13 @@
 									"console.log(timingsPerTypology);\r",
 									"\r",
 									"let sortedRuleTimingsById = ruleResultsUnique.sort((e1, e2) => (e1.id > e2.id) ? 1 : (e1.id < e2.id) ? -1 : 0);\r",
-									"/*\r",
-									"pm.test(`Rule 001 result is \"Creditor account is less than 1 day old\"`, function () { pm.expect(sortedRuleTimingsById[0].reason).to.equal(\"Creditor account is less than 1 day old\"); });\r",
-									"pm.test(`Rule 002 result is \"No transaction convergence detected on debtor account\"`, function () { pm.expect(sortedRuleTimingsById[1].reason).to.equal(\"No transaction convergence detected on debtor account\"); });\r",
-									"pm.test(`Rule 003 result is \"Creditor account not dormant in the last 3 months\"`, function () { pm.expect(sortedRuleTimingsById[2].reason).to.equal(\"Creditor account not dormant in the last 3 months\"); });\r",
-									"pm.test(`Rule 004 result is \"Debtor account not dormant in the last 3 months\"`, function () { pm.expect(sortedRuleTimingsById[3].reason).to.equal(\"Debtor account not dormant in the last 3 months\"); });\r",
-									"pm.test(`Rule 006 result is \"Two similar amounts detected in the most recent transactions from the debtor\"`, function () { pm.expect(sortedRuleTimingsById[4].reason).to.equal(\"Two similar amounts detected in the most recent transactions from the debtor\"); });\r",
-									"pm.test(`Rule 007 result is \"Identical descriptions for consecutive successful transactions\"`, function () { pm.expect(sortedRuleTimingsById[5].reason).to.equal(\"Identical descriptions for consecutive successful transactions\"); });\r",
-									"pm.test(`Rule 008 result is \"Two recent transactions to the same creditor account\"`, function () { pm.expect(sortedRuleTimingsById[6].reason).to.equal(\"Two recent transactions to the same creditor account\"); });\r",
-									"pm.test(`Rule 010 result is \"The volume of recent outgoing transactions is within acceptable limits for the debtor\"`, function () { pm.expect(sortedRuleTimingsById[7].reason).to.equal(\"The volume of recent outgoing transactions is within acceptable limits for the debtor\"); });\r",
-									"pm.test(`Rule 011 result is \"The volume of recent incoming transactions is within acceptable limits for the creditor\"`, function () { pm.expect(sortedRuleTimingsById[8].reason).to.equal(\"The volume of recent incoming transactions is within acceptable limits for the creditor\"); });\r",
-									"pm.test(`Rule 016 result is \"No Transaction convergence detected on creditor account\"`, function () { pm.expect(sortedRuleTimingsById[9].reason).to.equal(\"No Transaction convergence detected on creditor account\"); });\r",
-									"pm.test(`Rule 017 result is \"No Transaction divergence detected on source account\"`, function () { pm.expect(sortedRuleTimingsById[10].reason).to.equal(\"No Transaction divergence detected on source account\"); });\r",
-									"pm.test(`Rule 018 result is \"Outgoing transfer within historical limits\"`, function () { pm.expect(sortedRuleTimingsById[11].reason).to.equal(\"Outgoing transfer within historical limits\"); });\r",
-									"pm.test(`Rule 020 result is \"The amount of the incoming transaction is within acceptable limits for the creditor\"`, function () { pm.expect(sortedRuleTimingsById[12].reason).to.equal(\"The amount of the incoming transaction is within acceptable limits for the creditor\"); });\r",
-									"pm.test(`Rule 021 result is \"The creditor has received an insignificant number of transactions with the same amount in the last 24 hours\"`, function () { pm.expect(sortedRuleTimingsById[13].reason).to.equal(\"The creditor has received an insignificant number of transactions with the same amount in the last 24 hours\"); });\r",
-									"pm.test(`Rule 024 result is \"Insufficient transaction history\"`, function () { pm.expect(sortedRuleTimingsById[14].reason).to.equal(\"Insufficient transaction history\"); });\r",
-									"pm.test(`Rule 025 result is \"Insufficient transaction history\"`, function () { pm.expect(sortedRuleTimingsById[15].reason).to.equal(\"Insufficient transaction history\"); });\r",
-									"pm.test(`Rule 026 result is \"Insufficient transaction history\"`, function () { pm.expect(sortedRuleTimingsById[16].reason).to.equal(\"Insufficient transaction history\"); });\r",
-									"pm.test(`Rule 027 result is \"Insufficient transaction history\"`, function () { pm.expect(sortedRuleTimingsById[17].reason).to.equal(\"Insufficient transaction history\"); });\r",
-									"pm.test(`Rule 030 result is \"Second successful payment from this debtor to creditor account\"`, function () { pm.expect(sortedRuleTimingsById[18].reason).to.equal(\"Second successful payment from this debtor to creditor account\"); });\r",
-									"pm.test(`Rule 044 result is \"To date, two successful payments have been made from debtor account\"`, function () { pm.expect(sortedRuleTimingsById[19].reason).to.equal(\"To date, two successful payments have been made from debtor account\"); });\r",
-									"pm.test(`Rule 045 result is \"To date, two successful payments have been made to creditor account\"`, function () { pm.expect(sortedRuleTimingsById[20].reason).to.equal(\"To date, two successful payments have been made to creditor account\"); });\r",
-									"pm.test(`Rule 048 result is \"The amount of the outgoing transaction is within acceptable limits for the debtor\"`, function () { pm.expect(sortedRuleTimingsById[21].reason).to.equal(\"The amount of the outgoing transaction is within acceptable limits for the debtor\"); });\r",
-									"pm.test(`Rule 054 result is \"At least 50 historical transactions required\"`, function () { pm.expect(sortedRuleTimingsById[22].reason).to.equal(\"At least 50 historical transactions required\"); });\r",
-									"pm.test(`Rule 063 result is \"At least 50 historical transactions required\"`, function () { pm.expect(sortedRuleTimingsById[23].reason).to.equal(\"At least 50 historical transactions required\"); });\r",
-									"pm.test(`Rule 076 result is \"Suspiciously quick follow-up transaction\"`, function () { pm.expect(sortedRuleTimingsById[24].reason).to.equal(\"Suspiciously quick follow-up transaction\"); });\r",
-									"pm.test(`Rule 083 result is \"Debtor has only one account\"`, function () { pm.expect(sortedRuleTimingsById[25].reason).to.equal(\"Debtor has only one account\"); });\r",
-									"pm.test(`Rule 084 result is \"Creditor has only one account\"`, function () { pm.expect(sortedRuleTimingsById[26].reason).to.equal(\"Creditor has only one account\"); });\r",
-									"pm.test(`Rule 090 result is \"Upstream transaction divergence within acceptable limits\"`, function () { pm.expect(sortedRuleTimingsById[27].reason).to.equal(\"Upstream transaction divergence within acceptable limits\"); });\r",
-									"pm.test(`Rule 091 result is \"Transaction amount within regulatory limits\"`, function () { pm.expect(sortedRuleTimingsById[28].reason).to.equal(\"Transaction amount within regulatory limits\"); });\r",
 									"\r",
-									"pm.test(`Total (estimated) processing time: ${(totalEstimatedTime / 1000000).toFixed(3)} milliseconds`, function () {\r",
-									"    pm.expect(totalEstimatedTime).to.be.greaterThan(0);\r",
-									"});\r",
-									"\r",
-									"pm.test(`Data preparation procesing time: ${(pcrgTmDP / 1000000).toFixed(3)} milliseconds`, function () {\r",
-									"    pm.expect(pcrgTmDP).to.be.greaterThan(0);\r",
-									"});\r",
-									"\r",
-									"pm.test(`CRSP procesing time: ${(pcrgTmCRSP / 1000000).toFixed(3)} milliseconds`, function () {\r",
-									"    pm.expect(pcrgTmCRSP).to.be.greaterThan(0);\r",
-									"});\r",
-									"\r",
-									"pm.test(`Slowest rule procesing time: ${(slowestRule / 1000000).toFixed(3)} milliseconds (Rule ${whichRuleIsSlowest})`, function () {\r",
-									"    pm.expect(slowestRule).to.be.greaterThan(0);\r",
-									"});\r",
-									"\r",
-									"pm.test(`Fastest rule procesing time: ${(fastestRule / 1000000).toFixed(3)} milliseconds (Rule ${whichRuleIsFastest})`, function () {\r",
-									"    pm.expect(fastestRule).to.be.greaterThan(0);\r",
-									"});\r",
-									"\r",
-									"pm.test(`Average rule procesing time: ${(averageRuleTime / 1000000).toFixed(3)} milliseconds`, function () {\r",
-									"    pm.expect(averageRuleTime).to.be.greaterThan(0);\r",
-									"});\r",
-									"\r",
-									"pm.test(`Slowest typology processing time: ${(slowestTypology / 1000000).toFixed(3)} milliseconds (Typology ${resJson.result[0].report.tadpResult.channelResult[0].typologyResult[whichTypologyIsSlowest].id})`, function () {\r",
-									"    pm.expect(slowestTypology).to.be.greaterThan(0);\r",
-									"});\r",
-									"\r",
-									"pm.test(`Fastest typology processing time: ${(fastestTypology / 1000000).toFixed(3)} milliseconds (Typology ${resJson.result[0].report.tadpResult.channelResult[0].typologyResult[whichTypologyIsFastest].id})`, function () {\r",
-									"    pm.expect(fastestTypology).to.be.lessThan(999999999);\r",
-									"});\r",
-									"\r",
-									"pm.test(`Average typology processing time: ${(averageTypologyTime / 1000000).toFixed(3)} milliseconds`, function () {\r",
-									"    pm.expect(averageTypologyTime).to.be.greaterThan(0);\r",
-									"});\r",
-									"\r",
-									"pm.test(`CADProc processing time: ${(cadpTime / 1000000).toFixed(3)} milliseconds`, function () {\r",
-									"    pm.expect(cadpTime).to.be.greaterThan(0);\r",
-									"});\r",
-									"\r",
-									"pm.test(`TADProc processing time: ${(tadpTime / 1000000).toFixed(3)} milliseconds`, function () {\r",
-									"    pm.expect(tadpTime).to.be.greaterThan(0);\r",
-									"});\r",
-									"*/\r",
 									"pm.test(`Report status is \"ALRT\"`, function () {\r",
 									"    pm.expect(resJson.result[0].report.status).to.equal(\"ALRT\");\r",
 									"});"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {}
 							}
 						}
 					],
@@ -1046,7 +911,8 @@
 					},
 					"response": []
 				}
-			]
+			],
+			"description": "# 20240622\n\n- Updated new TMS API path\n    \n- Removed channel\n    \n- Renamed CRSP to ED/Event Director"
 		}
 	],
 	"event": [
