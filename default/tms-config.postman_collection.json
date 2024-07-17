@@ -1,10 +1,10 @@
 {
 	"info": {
-		"_postman_id": "284efdd5-13c1-4afa-a776-3e6a4405c8d4",
+		"_postman_id": "1cf8bcf2-7e2f-427c-81be-4a0f3cade457",
 		"name": "tms-config",
 		"description": "## 20230901\n\nAdded Rules 024 and 026\n\nIntegrated rules into typologies\n\nRemoved non-viable rules and typologies from network map\n\nUpdated transaction configuration structure to remove array\n\n## 20230905\n\nAdded typology 137 (transaction limit evaluation) back\n\n## 20230915\n\nRemoved duplicated typologies 45 and 107 from the network map\n\nAdded rule 045 to typology 028\n\n## 20231005\n\nAdded a \"cfg\" attribute to the network map\n\nCreated separate configurations for rule 078 for pain.001/013 enablement\n\n## 20231009\n\nAdded a workflow object to the typology configuration\n\nMigrated interdiction thresholds to the workflow.alertThreshold attribute (66% of the number of rules)\n\nAdded a workflow.interdictionThreshold attribute to all fraud typologies (80% of the number of rules)\n\nDeprecated the Transaction Configuration\n\n## 20231019\n\nUpdated the typology configurations and network map to decouple of the typology configuration from the typology processor\n\n## 20231020\n\nBug: network map typology configuration had two id fields instead of a cfg field\n\nBug: The final band descriptions in rules 044 and 045 did not match the threshold\n\nAdded rule 078 for pain001/013 disabled as the _override_\n\n## 20231023\n\nBug: fixed the composition of the typology id in the network map\n\n## 20240422\n\nUpdated network map to remove the channel branching\n\nUpdate the rule configs to remove the \"outcome\" attribute\n\nUpdate the typology configs to replace the true/false weighting attributes with a weighting attribute\n\n## 20240621\n\nBug: Removed the activation of the network map step since it was causing two active network maps.\n\nUpdated the fetch of the network map ID to also deactive ALL active network maps\n\nRemoved the step to deactivate a specific network map by ID\n\n## 20240716 - Tazama 2.0.0\n\nImplemented MathJSON formulas\n\nImplemented 1-to-many typology config rule results array\n\nReinstated the full network map",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-		"_exporter_id": "36724395"
+		"_exporter_id": "36352170"
 	},
 	"item": [
 		{
@@ -51,6 +51,20 @@
 		},
 		{
 			"name": "Remove all rule configurations",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Query successful\", function () {\r",
+							"    pm.response.to.have.status(201);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
 			"request": {
 				"auth": {
 					"type": "bearer",
@@ -66,7 +80,7 @@
 				"header": [],
 				"body": {
 					"mode": "raw",
-					"raw": "{\r\n    \"query\": \"FOR doc in configuration REMOVE doc in configuration\"\r\n}",
+					"raw": "{\r\n    \"query\": \"FOR doc in {{db_config_rules}} REMOVE doc in {{db_config_rules}}\"\r\n}",
 					"options": {
 						"raw": {
 							"language": "json"
@@ -90,6 +104,20 @@
 		},
 		{
 			"name": "Remove all typology configurations",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Query successful\", function () {\r",
+							"    pm.response.to.have.status(201);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
 			"request": {
 				"auth": {
 					"type": "bearer",
@@ -105,7 +133,7 @@
 				"header": [],
 				"body": {
 					"mode": "raw",
-					"raw": "{\r\n    \"query\": \"FOR doc in typologyExpression REMOVE doc in typologyExpression\"\r\n}",
+					"raw": "{\r\n    \"query\": \"FOR doc in {{db_config_typologies}} REMOVE doc in {{db_config_typologies}}\"\r\n}",
 					"options": {
 						"raw": {
 							"language": "json"
@@ -142,9 +170,9 @@
 							"    console.log(`Deactivating network map _ids: ${resp.result}`);",
 							"",
 							"    for (let i = 0; i < resp.result.length; i++) {",
-							"        const queryString = `UPDATE { _key: '${resp.result[i]}', active: false } IN ${pm.environment.get('db_config_networkConfiguration')}`;",
+							"        const queryString = `UPDATE { _key: '${resp.result[i]}', active: false } IN ${pm.environment.get('db_config_route')}`;",
 							"        const configPostRequest = {",
-							"            url: `${pm.environment.get('arangoUrl')}/_db/${pm.environment.get('db_config_route')}/_api/cursor`,",
+							"            url: `${pm.environment.get('arangoUrl')}/_db/${pm.environment.get('db_config_all')}/_api/cursor`,",
 							"            method: 'POST',",
 							"            header: { 'Authorization': `Bearer ${pm.globals.get(\"arangoToken\")}` },",
 							"            body: {",
@@ -158,6 +186,10 @@
 							"        (async () => {",
 							"            await pm.sendRequest(configPostRequest, (error, response) => {",
 							"                console.log(error ? error : response.json());",
+							"",
+							"                pm.test(\"Network map deactivation successful\", function () {",
+							"                    pm.expect(response.code).to.equal(201);",
+							"                });",
 							"            });",
 							"        }",
 							"        )();",
@@ -184,7 +216,7 @@
 				"header": [],
 				"body": {
 					"mode": "raw",
-					"raw": "{\r\n    \"query\": \"FOR doc in networkConfiguration FILTER doc.active == true RETURN doc._key\"\r\n}",
+					"raw": "{\r\n    \"query\": \"FOR doc in {{db_config_route}} FILTER doc.active == true RETURN doc._key\"\r\n}",
 					"options": {
 						"raw": {
 							"language": "json"
@@ -192,13 +224,13 @@
 					}
 				},
 				"url": {
-					"raw": "{{arangoUrl}}/_db/{{db_config_route}}/_api/cursor",
+					"raw": "{{arangoUrl}}/_db/{{db_config_all}}/_api/cursor",
 					"host": [
 						"{{arangoUrl}}"
 					],
 					"path": [
 						"_db",
-						"{{db_config_route}}",
+						"{{db_config_all}}",
 						"_api",
 						"cursor"
 					]
@@ -208,6 +240,20 @@
 		},
 		{
 			"name": "Rule 078 - pain.001/013 disabled",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Update successful\", function () {\r",
+							"    pm.response.to.have.status(202);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
 			"request": {
 				"auth": {
 					"type": "bearer",
@@ -248,6 +294,20 @@
 		},
 		{
 			"name": "Insert rule configurations",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Update successful\", function () {\r",
+							"    pm.response.to.have.status(202);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
 			"request": {
 				"auth": {
 					"type": "bearer",
@@ -288,6 +348,20 @@
 		},
 		{
 			"name": "Insert typology configurations",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Update successful\", function () {\r",
+							"    pm.response.to.have.status(202);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
 			"request": {
 				"auth": {
 					"type": "bearer",
@@ -328,6 +402,20 @@
 		},
 		{
 			"name": "Insert routing configuration",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Update successful\", function () {\r",
+							"    pm.response.to.have.status(202);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
 			"request": {
 				"auth": {
 					"type": "bearer",
@@ -351,7 +439,7 @@
 					}
 				},
 				"url": {
-					"raw": "{{arangoUrl}}/_db/{{db_config_all}}/_api/document/{{db_config_networkConfiguration}}",
+					"raw": "{{arangoUrl}}/_db/{{db_config_all}}/_api/document/{{db_config_route}}",
 					"host": [
 						"{{arangoUrl}}"
 					],
@@ -360,7 +448,7 @@
 						"{{db_config_all}}",
 						"_api",
 						"document",
-						"{{db_config_networkConfiguration}}"
+						"{{db_config_route}}"
 					]
 				}
 			},
