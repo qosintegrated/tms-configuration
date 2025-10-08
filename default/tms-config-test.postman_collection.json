@@ -1,6 +1,6 @@
 {
 	"info": {
-		"_postman_id": "400c7853-2e63-4705-bc3d-514a136ffc2c",
+		"_postman_id": "5b4e9f51-aa30-4f08-bbd2-903dc2e740fe",
 		"name": "tms-config-test",
 		"description": "# 20240622\n\n- Implemented new TMS API path\n    \n\n# 20240702\n\n- Implement ISO20022 fixes:\n    \n    - The Othr object must be an array\n        \n    - The pacs.008 root object must be \"FIToFICstmrCdtTrf\"\n        \n\n# 20241127\n\n- Implemented multi-currency functionality\n    \n- Refactored the utilities library",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
@@ -784,7 +784,7 @@
 					"response": []
 				},
 				{
-					"name": "Fetch evaluation results with msgId - Viable Network Map Only",
+					"name": "Fetch evaluation results with msgId from admin-service - Viable Network Map Only",
 					"event": [
 						{
 							"listen": "prerequest",
@@ -793,7 +793,8 @@
 									"console.log(`Fetching result for pacs.002 msgId: ${pm.globals.get('messageIdPacs002')}`);"
 								],
 								"type": "text/javascript",
-								"packages": {}
+								"packages": {},
+								"requests": {}
 							}
 						},
 						{
@@ -801,7 +802,42 @@
 							"script": {
 								"exec": [
 									"const resJson = pm.response.json();\r",
-									"const rulesPerTypologyCount = [12,4,7,15,4,8,8,14,16,14,13,13,16,4,2,15,8,12,8,9,7,11,13,1,7,3,6,1,4,22,8,1];\r",
+									"const rulesPerTypologyCount = [12,4,7,15,4,8,8,14,14,14,13,13,16,4,2,15,8,12,8,9,7,11,13,1,7,3,6,1,4,22,8,1];\r",
+									"const expectedIndependentVariable = [\r",
+									"    /* rule-001 */ 300000,\r",
+									"    /* rule-002 */ 0,\r",
+									"    /* rule-003 */ 0,\r",
+									"    /* rule-004 */ 0,\r",
+									"    /* rule-006 */ 0,\r",
+									"    /* rule-007 */ 0,\r",
+									"    /* rule-008 */ 0,\r",
+									"    /* rule-010 */ 0,\r",
+									"    /* rule-011 */ 0,\r",
+									"    /* rule-016 */ 1,\r",
+									"    /* rule-017 */ 1,\r",
+									"    /* rule-018 */ 0,\r",
+									"    /* rule-020 */ 0,\r",
+									"    /* rule-021 */ 0,\r",
+									"    /* rule-024 */ 0,\r",
+									"    /* rule-025 */ 0,\r",
+									"    /* rule-026 */ 0,\r",
+									"    /* rule-027 */ 0,\r",
+									"    /* rule-028 */ 25,\r",
+									"    /* rule-030 */ 1,\r",
+									"    /* rule-044 */ 1,\r",
+									"    /* rule-045 */ 1,\r",
+									"    /* rule-048 */ 0,\r",
+									"    /* rule-054 */ 0,\r",
+									"    /* rule-063 */ 0,\r",
+									"    /* rule-074 */ 0,\r",
+									"    /* rule-075 */ 0,\r",
+									"    /* rule-076 */ 0,\r",
+									"    /* rule-078 */ 0,\r",
+									"    /* rule-083 */ 1,\r",
+									"    /* rule-084 */ 1,\r",
+									"    /* rule-090 */ 0,\r",
+									"    /* rule-091 */ 0,\r",
+									"    /* EFRuP    */ 0];\r",
 									"const totalExpectedTypologies = 32;\r",
 									"const expectedAlertStatus = \"NALT\";\r",
 									"const interdictionTypologies = [\r",
@@ -816,7 +852,7 @@
 									"  \"185\"\r",
 									"];\r",
 									"const ruleDescriptions = {\r",
-									"  \"EFRuP\": \"Event-Flow Rule Processor\",\r",
+									"  \"EFR\": \"Event-Flow Rule Processor\",\r",
 									"  \"001\": \"Derived account age - creditor\",\r",
 									"  \"002\": \"Transaction convergence - debtor\",\r",
 									"  \"003\": \"Account dormancy - creditor\",\r",
@@ -853,7 +889,7 @@
 									"}\r",
 									"const typologyDescriptions = {\r",
 									"  \"000\": \"Complete rule coverage\",\r",
-									"  \"EFTyp\": \"Event-Flow Control Typology\",\r",
+									"  \"EFT\": \"Event-Flow Control Typology\",\r",
 									"  \"001\": \"Use of several currencies, structured transactions, with a great number of persons involved, large number of transactions related to each other during a short time period.\",\r",
 									"  \"002\": \"Receiving funds from high number of senders over a short period of time, large sum transactions compared to person's living standard.\",\r",
 									"  \"003\": \"Large volume of transactions for the same customer with multiple instances of using different name spellings, false addresses or identification that evolves i.e. some parts of the identification change, while other parts remains the same, such as a person whose last name changes while his first name, date of birth, identification number and address remain the same.\",\r",
@@ -895,14 +931,14 @@
 									"let fastestTypology = 999999999;\r",
 									"let totalRule = 0;\r",
 									"let totalTypology = 0;\r",
-									"let pcrgTmDP = resJson.result[0].report.metaData.prcgTmDP;\r",
-									"let pcrgTmED = resJson.result[0].report.metaData.prcgTmED;\r",
-									"let tadpTime = resJson.result[0].report.tadpResult.prcgTm;\r",
+									"let pcrgTmDP = resJson.data.report.metaData.prcgTmDP;\r",
+									"let pcrgTmED = resJson.data.report.metaData.prcgTmED;\r",
+									"let tadpTime = resJson.data.report.tadpResult.prcgTm;\r",
 									"let whichTypologyIsSlowest = 0;\r",
 									"let whichTypologyIsFastest = 0;\r",
 									"let whichRuleIsSlowest = 0;\r",
 									"\r",
-									"let typologyTimings = resJson.result[0].report.tadpResult.typologyResult.filter(e => e.prcgTm > 0);\r",
+									"let typologyTimings = resJson.data.report.tadpResult.typologyResult.filter(e => e.prcgTm > 0);\r",
 									"\r",
 									"let timingsPerTypology = `Elapsed typology processor time per typology\r",
 									"====================================================\r",
@@ -917,8 +953,8 @@
 									"typologyTimings = typologyTimings.filter(e => e.prcgTm > 0).map(e => e.prcgTm);\r",
 									"\r",
 									"ruleResults = [];\r",
-									"for (let i = 0; i < resJson.result[0].report.tadpResult.typologyResult.count(); i++) {\r",
-									"    ruleResultsPerTypology = resJson.result[0].report.tadpResult.typologyResult[i].ruleResults.filter(e => e.prcgTm > 0);\r",
+									"for (let i = 0; i < resJson.data.report.tadpResult.typologyResult.count(); i++) {\r",
+									"    ruleResultsPerTypology = resJson.data.report.tadpResult.typologyResult[i].ruleResults.filter(e => e.prcgTm > 0);\r",
 									"    for (let j = 0; j < ruleResultsPerTypology.count(); j++) {\r",
 									"        ruleResults.push(ruleResultsPerTypology[j]);\r",
 									"    };\r",
@@ -972,8 +1008,8 @@
 									"Rule Average: ${(averageRuleTime/1000000).toFixed(3)}ms\r",
 									"====================================================\r",
 									"Number of Typologies: ${typologyCount}\r",
-									"Slowest Typology: ${(slowestTypology/1000000).toFixed(3)}ms (Typology ${resJson.result[0].report.tadpResult.typologyResult[whichTypologyIsSlowest].cfg})\r",
-									"Fastest Typology: ${(fastestTypology/1000000).toFixed(3)}ms (Typology ${resJson.result[0].report.tadpResult.typologyResult[whichTypologyIsFastest].cfg})\r",
+									"Slowest Typology: ${(slowestTypology/1000000).toFixed(3)}ms (Typology ${resJson.data.report.tadpResult.typologyResult[whichTypologyIsSlowest].cfg})\r",
+									"Fastest Typology: ${(fastestTypology/1000000).toFixed(3)}ms (Typology ${resJson.data.report.tadpResult.typologyResult[whichTypologyIsFastest].cfg})\r",
 									"Typology Average: ${(averageTypologyTime/1000000).toFixed(3)}ms\r",
 									"====================================================\r",
 									"TADP: ${(tadpTime/1000000).toFixed(3)}ms\r",
@@ -1035,6 +1071,18 @@
 									"    pm.test(`Rule ${sortedRuleTimingsById[i].id}@${sortedRuleTimingsById[i].cfg} result.desc omitted`, function () {\r",
 									"        pm.expect(sortedRuleTimingsById[i].desc).to.be.eql(undefined);\r",
 									"    });\r",
+									"\r",
+									"    if (i == sortedRuleTimingsById.length-2) { // rule-091\r",
+									"        let instructedAmount = resJson.data.dataCache.instdAmt.amt;\r",
+									"        pm.test(`Rule ${sortedRuleTimingsById[i].id}@${sortedRuleTimingsById[i].cfg} result.indpdntVarbl ${sortedRuleTimingsById[i].indpdntVarbl} matches amount ${instructedAmount}`, function () {\r",
+									"            pm.expect(sortedRuleTimingsById[i].indpdntVarbl).to.be.eql(instructedAmount);\r",
+									"    });\r",
+									"    } else {\r",
+									"        pm.test(`Rule ${sortedRuleTimingsById[i].id}@${sortedRuleTimingsById[i].cfg} result.indpdntVarbl ${sortedRuleTimingsById[i].indpdntVarbl} matches target ${expectedIndependentVariable[i]}`, function () {\r",
+									"            pm.expect(sortedRuleTimingsById[i].indpdntVarbl).to.be.eql(expectedIndependentVariable[i]);\r",
+									"    });\r",
+									"\r",
+									"    }\r",
 									"}\r",
 									"\r",
 									"pm.test(`Total (estimated) processing time: ${(totalEstimatedTime / 1000000).toFixed(3)} milliseconds`, function () {\r",
@@ -1061,11 +1109,11 @@
 									"    pm.expect(averageRuleTime).to.be.greaterThan(0);\r",
 									"});\r",
 									"\r",
-									"pm.test(`Slowest typology processing time: ${(slowestTypology / 1000000).toFixed(3)} milliseconds (Typology ${resJson.result[0].report.tadpResult.typologyResult[whichTypologyIsSlowest].id})`, function () {\r",
+									"pm.test(`Slowest typology processing time: ${(slowestTypology / 1000000).toFixed(3)} milliseconds (Typology ${resJson.data.report.tadpResult.typologyResult[whichTypologyIsSlowest].id})`, function () {\r",
 									"    pm.expect(slowestTypology).to.be.greaterThan(0);\r",
 									"});\r",
 									"\r",
-									"pm.test(`Fastest typology processing time: ${(fastestTypology / 1000000).toFixed(3)} milliseconds (Typology ${resJson.result[0].report.tadpResult.typologyResult[whichTypologyIsFastest].id})`, function () {\r",
+									"pm.test(`Fastest typology processing time: ${(fastestTypology / 1000000).toFixed(3)} milliseconds (Typology ${resJson.data.report.tadpResult.typologyResult[whichTypologyIsFastest].id})`, function () {\r",
 									"    pm.expect(fastestTypology).to.be.lessThan(999999999);\r",
 									"});\r",
 									"\r",
@@ -1078,10 +1126,10 @@
 									"});\r",
 									"\r",
 									"pm.test(`Report status is ${expectedAlertStatus}`, function () {\r",
-									"    pm.expect(resJson.result[0].report.status).to.equal(expectedAlertStatus);\r",
+									"    pm.expect(resJson.data.report.status).to.equal(expectedAlertStatus);\r",
 									"});\r",
 									"\r",
-									"let sortedTypologiesById = resJson.result[0].report.tadpResult.typologyResult.sort((e1, e2) => (e1.cfg > e2.cfg) ? 1 : (e1.cfg < e2.cfg) ? -1 : 0);\r",
+									"let sortedTypologiesById = resJson.data.report.tadpResult.typologyResult.sort((e1, e2) => (e1.cfg > e2.cfg) ? 1 : (e1.cfg < e2.cfg) ? -1 : 0);\r",
 									"\r",
 									"pm.test(`Evaluation result contains ${totalExpectedTypologies} typology results`, function () {\r",
 									"    pm.expect(sortedTypologiesById.length).to.equal(totalExpectedTypologies);\r",
@@ -1130,10 +1178,14 @@
 									"}"
 								],
 								"type": "text/javascript",
-								"packages": {}
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
 					"request": {
 						"auth": {
 							"type": "bearer",
@@ -1145,7 +1197,7 @@
 								}
 							]
 						},
-						"method": "POST",
+						"method": "GET",
 						"header": [],
 						"body": {
 							"mode": "raw",
@@ -1157,15 +1209,20 @@
 							}
 						},
 						"url": {
-							"raw": "{{arangoUrl}}/_db/{{db_results}}/_api/cursor",
+							"raw": "{{tazamaAdminUrl}}{{path-admin-api-version}}/admin/reports/getreportbymsgid?msgid={{messageIdPacs002}}",
 							"host": [
-								"{{arangoUrl}}"
+								"{{tazamaAdminUrl}}{{path-admin-api-version}}"
 							],
 							"path": [
-								"_db",
-								"{{db_results}}",
-								"_api",
-								"cursor"
+								"admin",
+								"reports",
+								"getreportbymsgid"
+							],
+							"query": [
+								{
+									"key": "msgid",
+									"value": "{{messageIdPacs002}}"
+								}
 							]
 						}
 					},
