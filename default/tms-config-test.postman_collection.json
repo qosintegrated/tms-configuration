@@ -1,6 +1,6 @@
 {
 	"info": {
-		"_postman_id": "267b839c-9582-499c-9d46-f706e904e145",
+		"_postman_id": "78f779ee-413c-4d62-9552-2148d2cf8daa",
 		"name": "tms-config-test",
 		"description": "# 20240622\n\n- Implemented new TMS API path\n    \n\n# 20240702\n\n- Implement ISO20022 fixes:\n    \n    - The Othr object must be an array\n        \n    - The pacs.008 root object must be \"FIToFICstmrCdtTrf\"\n        \n\n# 20241127\n\n- Implemented multi-currency functionality\n    \n- Refactored the utilities library",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
@@ -8,7 +8,7 @@
 	},
 	"item": [
 		{
-			"name": "Message Creation sans pain.001/013 Copy 2",
+			"name": "Message Creation sans pain.001/013",
 			"item": [
 				{
 					"name": "Create messages in memory",

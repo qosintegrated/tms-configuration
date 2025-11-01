@@ -1,6 +1,6 @@
 {
 	"info": {
-		"_postman_id": "fad0d8d1-8413-42c2-8ebf-13739d5c9ace",
+		"_postman_id": "0c483e02-c063-4a50-90fa-aa6b066ea154",
 		"name": "tms-config",
 		"description": "## 20230901\n\nAdded Rules 024 and 026\n\nIntegrated rules into typologies\n\nRemoved non-viable rules and typologies from network map\n\nUpdated transaction configuration structure to remove array\n\n## 20230905\n\nAdded typology 137 (transaction limit evaluation) back\n\n## 20230915\n\nRemoved duplicated typologies 45 and 107 from the network map\n\nAdded rule 045 to typology 028\n\n## 20231005\n\nAdded a \"cfg\" attribute to the network map\n\nCreated separate configurations for rule 078 for pain.001/013 enablement\n\n## 20231009\n\nAdded a workflow object to the typology configuration\n\nMigrated interdiction thresholds to the workflow.alertThreshold attribute (66% of the number of rules)\n\nAdded a workflow.interdictionThreshold attribute to all fraud typologies (80% of the number of rules)\n\nDeprecated the Transaction Configuration\n\n## 20231019\n\nUpdated the typology configurations and network map to decouple of the typology configuration from the typology processor\n\n## 20231020\n\nBug: network map typology configuration had two id fields instead of a cfg field\n\nBug: The final band descriptions in rules 044 and 045 did not match the threshold\n\nAdded rule 078 for pain001/013 disabled as the _override_\n\n## 20231023\n\nBug: fixed the composition of the typology id in the network map\n\n## 20240422\n\nUpdated network map to remove the channel branching\n\nUpdate the rule configs to remove the \"outcome\" attribute\n\nUpdate the typology configs to replace the true/false weighting attributes with a weighting attribute\n\n## 20240621\n\nBug: Removed the activation of the network map step since it was causing two active network maps.\n\nUpdated the fetch of the network map ID to also deactive ALL active network maps\n\nRemoved the step to deactivate a specific network map by ID\n\n## 20240716 - Tazama 2.0.0\n\nImplemented MathJSON formulas\n\nImplemented 1-to-many typology config rule results array\n\nReinstated the full network map\n\n## 20240927 - Tazama 3.0.0\n\nAdded the Event-Flow Rule Processor to the network map\n\nAdded the EFRuP results to interdicting typologies to allow for overrides  \nAdded a dedicated EFRuP typology to ensure the EFRuP is always running, even if not in any typologies\n\n## 20241007 - Tazama 3.0.0 fixes\n\nFixed missing interdiction thresholds from typology configuration\n\nAdded \"none\" outcome to EFRuP rule results\n\n## 20250929\n\nRefactored configuration for multitenancy\n\n## 20251031\n\nImplemented PostgreSQL",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
@@ -24,6 +24,19 @@
 							"`;\r",
 							"\r",
 							"pm.variables.set('truncateQuery', JSON.stringify(truncateAllQuery));"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});"
 						],
 						"type": "text/javascript",
 						"packages": {},
@@ -1302,6 +1315,19 @@
 							"};\r",
 							"\r",
 							"pm.globals.set(\"qryBody\", JSON.stringify(requestBody));"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});"
 						],
 						"type": "text/javascript",
 						"packages": {},
@@ -10268,6 +10294,19 @@
 						"packages": {},
 						"requests": {}
 					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
 				}
 			],
 			"protocolProfileBehavior": {
@@ -11697,6 +11736,19 @@
 							"};\r",
 							"\r",
 							"pm.globals.set(\"qryBody\", JSON.stringify(requestBody));"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});"
 						],
 						"type": "text/javascript",
 						"packages": {},
