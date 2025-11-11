@@ -1,6 +1,6 @@
 {
 	"info": {
-		"_postman_id": "b4a43354-5101-49db-8884-98f17a714823",
+		"_postman_id": "62050885-ba12-4da6-b01d-2cff0c217d8f",
 		"name": "tms-config-test",
 		"description": "# 20240622\n\n- Implemented new TMS API path\n    \n\n# 20240702\n\n- Implement ISO20022 fixes:\n    \n    - The Othr object must be an array\n        \n    - The pacs.008 root object must be \"FIToFICstmrCdtTrf\"\n        \n\n# 20241127\n\n- Implemented multi-currency functionality\n    \n- Refactored the utilities library",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
@@ -62,7 +62,6 @@
 									"    /* Quoting Enabled - null defaults false ------------------------ */ null,\r",
 									"    /* Timestamp Epoch - null defaults 0 ---------------------------- */ null,\r",
 									"    /* Timestamp Interval - null defaults 300000 -------------------- */ null,\r",
-									"    /* Timestamp Iteration Leap - null defaults even spread --------- */ null,\r",
 									"    /* Debtor ID - null defaults random UUID ------------------------ */ utils.getDebtorIdFromPacs008(pacs008).id,\r",
 									"    /* Debtor Account ID - null defaults random UUID ---------------- */ utils.getDebtorAccountIdFromPacs008(pacs008).id,\r",
 									"    /* Debtor Agent ID - null defaults to 'fsp001' ------------------ */ null,\r",
@@ -240,9 +239,9 @@
 							}
 						},
 						"url": {
-							"raw": "{{tazamaTMSUrl}}{{path-api-version}}/{{path-pacs008}}",
+							"raw": "{{tazamaTMSUrl}}{{path-tms-api-version}}/{{path-pacs008}}",
 							"host": [
-								"{{tazamaTMSUrl}}{{path-api-version}}"
+								"{{tazamaTMSUrl}}{{path-tms-api-version}}"
 							],
 							"path": [
 								"{{path-pacs008}}"
@@ -293,9 +292,9 @@
 							}
 						},
 						"url": {
-							"raw": "{{tazamaTMSUrl}}{{path-api-version}}/{{path-pacs002}}",
+							"raw": "{{tazamaTMSUrl}}{{path-tms-api-version}}/{{path-pacs002}}",
 							"host": [
-								"{{tazamaTMSUrl}}{{path-api-version}}"
+								"{{tazamaTMSUrl}}{{path-tms-api-version}}"
 							],
 							"path": [
 								"{{path-pacs002}}"
